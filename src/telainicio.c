@@ -1,27 +1,32 @@
-#include <allegro5/allegro.h>
-#include <allegro5/allegro_image.h>
-#include <allegro5/allegro_audio.h>
-#include <allegro5/allegro_acodec.h>
-#include <allegro5/allegro_primitives.h>
-#include <math.h>
-#include <stdio.h>
-#include <stdbool.h>
-#include "mapa.h"
-#include "personagem.h"
-#include "camera.h"
-#include "colisao.h"
-#include <allegro5/allegro_font.h>
-#include <allegro5/allegro_ttf.h>
-#include "interacao.h"
-#include "missaoMercado.h"
-#include "missaoCasa.h"
-#include "missaoRuinas.h"
-#include "templo.h"
-#include "curiosidades.h"
+// Bibliotecas do allegro e da linguagemC
+#include <allegro5/allegro.h>            //Recursos principais do ALLEGRO, Janela, eventos, teclado,mouse e temporizador
+#include <allegro5/allegro_image.h>      //Carrega Imagens
+#include <allegro5/allegro_audio.h>      //Trabalhar com Audio
+#include <allegro5/allegro_acodec.h>     //Habilitar formatos de aduido, OGG
+#include <allegro5/allegro_primitives.h> //Desenha
+#include <math.h>                        //Funções matematicas
+#include <stdio.h>                       //Printf
+#include <stdbool.h>                     //Utilizar bool
+#include <allegro5/allegro_font.h>       // Desenha textos
+#include <allegro5/allegro_ttf.h>        // Carrega fontes .ttf
 
+// Arquivos de cabeçalho
+#include "mapa.h"          //Desenho do mapa
+#include "personagem.h"    //Movimento do personagem
+#include "camera.h"        // Movimento do mapa
+#include "colisao.h"       //Colisão
+#include "interacao.h"     //Interação com os predios
+#include "missaoMercado.h" //Missão do mercado
+#include "missaoCasa.h"    // Missão da Casa
+#include "missaoRuinas.h"  // Missao das Ruinas
+#include "templo.h"        // Fase dentro do templo
+#include "curiosidades.h"  // Curiosidades da investigação
+
+// Constantes que definem a resolução da janela
 #define LARGURA_TELA 1300
 #define ALTURA_TELA 800
 
+// Definição dos estados principais do jogo
 typedef enum
 {
     ESTADO_MENU,
@@ -57,14 +62,14 @@ void desenhar_contador_chaves(ALLEGRO_FONT *fonte)
     float altura = 130;
 
     // Fundo marrom
-    al_draw_filled_rounded_rectangle(
+    al_draw_filled_rounded_rectangle( // Desenha o retangulo solido
         x, y,
         x + largura, y + altura,
         12, 12,
         al_map_rgba(50, 35, 25, 230));
 
     // Borda dourada
-    al_draw_rounded_rectangle(
+    al_draw_rounded_rectangle( // Desenha o contorno sem preencher
         x, y,
         x + largura, y + altura,
         12, 12,
@@ -86,7 +91,7 @@ void desenhar_contador_chaves(ALLEGRO_FONT *fonte)
     sprintf(textoChaves, "%d/3", totalChaves);
     sprintf(textoPorcentagem, "%d%%", porcentagem);
 
-    // Quantidade de chaves
+    // Desenha o texto da quantida de chaves encontradas
     al_draw_text(
         fonte,
         al_map_rgb(255, 255, 255),
@@ -108,10 +113,10 @@ void desenhar_contador_chaves(ALLEGRO_FONT *fonte)
         x + largura - 20, y + 115,
         al_map_rgb(100, 80, 55));
 
-    // Parte preenchida da barra
+    // Parte preenchida da barra, é menor que que a largura do painel e calcula a fração
     float larguraBarra = (largura - 40) *
                          (totalChaves / 3.0f);
-
+    // Desenhar o preenchimento se o jogador tiver pelo menos 1 chave
     if (totalChaves > 0)
     {
         al_draw_filled_rectangle(
@@ -134,15 +139,19 @@ int main()
         return -1;
     }
 
+    // Instalar Teclado e mouse
     al_install_keyboard();
     al_install_mouse();
+
     // Inicializa os recursos para desenhar textos e formas
     al_init_font_addon();
     al_init_primitives_addon();
     al_init_ttf_addon();
+
     // Inicia o texto
     ALLEGRO_FONT *fonte_carta = al_load_ttf_font("C:/Windows/Fonts/georgia.ttf", 20, 0);
 
+    // Inicia a Carta
     if (!fonte_carta)
     {
         printf("ERRO: Fonte Georgia nao carregou!\n");
@@ -161,32 +170,35 @@ int main()
         return -1;
     }
 
+    // Inicia o mercado
     if (!inicia_mercado())
     {
         printf("Nao foi possivel carregar o mercado.\n");
         return -1; // o if so sera executado quando o carregamento falhar
     }
 
-    // Inicialização do áudio
+    // Inicialização do áudio habilita sistema de som
     if (!al_install_audio())
     {
         fprintf(stderr, "Falha ao inicializar o audio.\n");
     }
 
-    if (!al_init_acodec_addon())
+    if (!al_init_acodec_addon()) // habilita leitura dos formatos de audio
     {
         fprintf(stderr, "Falha ao inicializar os codecs de audio.\n");
     }
 
-    al_reserve_samples(1);
+    al_reserve_samples(1); // reserva uma instancia para reprodução de audio
 
     // Criação da janela e dos eventos
     ALLEGRO_TIMER *timer = al_create_timer(1.0 / 60.0);
+
     ALLEGRO_DISPLAY *display = al_create_display(
-        LARGURA_TELA, ALTURA_TELA);
+        LARGURA_TELA, ALTURA_TELA); // Cria uma Janela
 
     ALLEGRO_EVENT_QUEUE *event_queue = al_create_event_queue();
 
+    // Verificar falhas
     if (!timer || !display || !event_queue)
     {
         fprintf(stderr, "Falha ao criar os recursos do jogo.\n");
@@ -201,15 +213,16 @@ int main()
         return -1;
     }
 
-    // carrega mapa
+    // Carrega mapa
     if (!carregar_mapa())
     {
-        printf("Erro ao carregar mapa do Egito");
+        printf("Erro ao carregar mapa do Egito \n");
     }
+
     // Carrega personagem do mapa
     if (!carregar_personagem_mapa())
     {
-        printf("Falha ao carregar personagem!");
+        printf("Falha ao carregar personagem! \n");
     }
 
     // Carrega os recursos das interacoes
@@ -217,12 +230,14 @@ int main()
     {
         printf("Erro ao iniciar as interacoes!\n");
     }
+
     // Carrega o interior da casa
     if (!iniciar_casa())
     {
         printf("Erro ao iniciar a casa!\n");
     }
 
+    // Titulo da Janela
     al_set_window_title(display, "Euridice");
 
     // Carrega a imagem do menu
@@ -235,6 +250,7 @@ int main()
     // cenario da primeira fase - Egito
     ALLEGRO_BITMAP *templo = al_load_bitmap("assets/imagens/templo.png");
 
+    // Verifica se a imagem foi carregada
     if (!templo)
     {
         printf("ERRO: O templo nao foi carregado!\n");
@@ -260,6 +276,7 @@ int main()
     // Carta fechada da primeira fase - Egito
     ALLEGRO_BITMAP *carta = al_load_bitmap("assets/imagens/carta_fechada.png");
 
+    // Verifica a carta
     if (!carta)
     {
         printf("Erro ao carregar carta_fechada.png!\n");
@@ -272,6 +289,7 @@ int main()
     //  Abrir a carta missão inicial
     ALLEGRO_BITMAP *carta_aberta = al_load_bitmap("assets/imagens/carta_aberta.png");
 
+    // Verificar a carta aberta
     if (!carta_aberta)
     {
         printf("Erro ao carregar carta_aberta.png!\n");
@@ -286,6 +304,7 @@ int main()
 
     musica = al_load_sample("assets/musicas/musica_inicio.ogg");
 
+    // Verifica a reprodução da musica
     if (!musica)
     {
         fprintf(stderr, "Nao foi possivel carregar a musica.\n");
@@ -323,9 +342,9 @@ int main()
     float btn_x = (LARGURA_TELA / 2.0f) - (btn_largura / 2.0f);
     float btn_y = 410;
 
-    bool running = true;
-    bool redraw = true;
-    bool mostrar_colisoes = false;
+    bool running = true;           // Controla se o jogo continua executando
+    bool redraw = true;            // Se é necessario a atualizar imagem da janela
+    bool mostrar_colisoes = false; // Controla a visualização da areas de colisão
 
     // Tempo do tutorial de movimentacao
     // 300 frames = 5 segundos em 60 FPS
@@ -340,28 +359,34 @@ int main()
 
     bool carta_esta_aberta = false; // Esse comando é da abertura e fechamento da carta
 
+    // Verifica a inicialização da missão ruinas
     if (!iniciar_missao_ruinas())
     {
         printf("Erro ao iniciar missao das ruinas!\n");
     }
 
+    // Verifica a inicialização das curiosidades
     if (!iniciar_curiosidades())
     {
         printf("Aviso: alguma arte nao foi encontrada!\n");
     }
 
+    // Começa a temporizar
     al_start_timer(timer);
 
     // Loop principal
     while (running)
     {
         ALLEGRO_EVENT event;
+
+        // Guarda o proximo o evento da fila e coloca os dados na variavel event
         al_wait_for_event(event_queue, &event);
 
+        // Verifica se o evento foi temporizado
         if (event.type == ALLEGRO_EVENT_TIMER)
         {
             redraw = true;
-
+            // Posição do personagem
             if (estado_atual == ESTADO_MAPA)
             {
                 float px = personagem_centro_x();
@@ -392,7 +417,6 @@ int main()
                                    !mercado_aberto() &&
                                    !casa_aberta() &&
                                    !missao_ruinas_aberta();
-
                 if (podeMostrar)
                 {
                     // Aparece suavemente
@@ -443,6 +467,7 @@ int main()
             }
         }
 
+        // Fecha a Janela
         else if (event.type == ALLEGRO_EVENT_DISPLAY_CLOSE)
         {
             running = false;
@@ -453,6 +478,7 @@ int main()
             // Controla a pergunta da Esfinge e o final
             if (templo_ativo())
             {
+                // Verifica se terminou a fase e apertou o espaço
                 if (templo_finalizado() &&
                     event.keyboard.keycode == ALLEGRO_KEY_SPACE)
                 {
@@ -487,7 +513,7 @@ int main()
                         event.keyboard.keycode);
                 }
 
-                continue;
+                continue; // interrope a interação do while e volta o laço do começo
             }
             // Interacao com as descobertas historicas
             if (estado_atual == ESTADO_MAPA)
@@ -502,6 +528,7 @@ int main()
                     !missao_ruinas_aberta() &&
                     !jogador_perto_interacao(px, py);
 
+                // Verifica a tecla pressionada e se a interação esta disponivel
                 if (curiosidades_tecla(
                         event.keyboard.keycode, px, py, livre))
                 {
@@ -509,7 +536,7 @@ int main()
                 }
             }
 
-            // fecha o jogo ao pressionar esc
+            // Verifica se o jogador pressionou esc e fecha o jogo ou volta ao mapa principal
             if (event.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
             {
                 if (missao_ruinas_aberta())
@@ -539,7 +566,7 @@ int main()
                 {
                     carta_esta_aberta = false;
                     estado_atual = ESTADO_MAPA;
-                    printf("Entrou no mapa do egito");
+                    printf("Entrou no mapa do egito \n");
                 }
             }
 
@@ -551,8 +578,6 @@ int main()
                 printf("DEBUG COLISOES: %s\n",
                        mostrar_colisoes ? "LIGADO" : "DESLIGADO");
             }
-
-            // Registra a tecla pressionada no mapa
 
             // Registra a tecla pressionada no mapa
             if (estado_atual == ESTADO_MAPA)
@@ -580,6 +605,7 @@ int main()
         // Detecta movimento do mouse
         else if (event.type == ALLEGRO_EVENT_MOUSE_AXES) // evento que identifica os movimentos do mouse
         {
+            // se o mercador estiver abertas as coordenadas sao enviadas
             if (estado_atual == ESTADO_MAPA && mercado_aberto())
             {
                 mover_peca_mercado(event.mouse.x, event.mouse.y);
@@ -587,17 +613,16 @@ int main()
         }
 
         // Clique do botão JOGAR e mouse
-
         else if (event.type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN)
         {
             if (event.mouse.button == 1)
             {
                 int mx = event.mouse.x;
-                int my = event.mouse.y;
+                int my = event.mouse.y; // recebem as coordenadas do clique
 
                 if (estado_atual == ESTADO_MAPA && casa_aberta())
                 {
-                    // Clique nos objetos do interior da casa
+                    // Clique nos objetos do interior da casa quando a casa estiver aberta
                     clique_objetos_casa(mx, my);
                 }
 
@@ -637,13 +662,14 @@ int main()
                     }
                     else
                     {
+                        // Caucula o tamanho e a posição da carta e verifica de clicou dentro dela
                         float largura_carta = 150;
                         float altura_carta = largura_carta *
                                              al_get_bitmap_height(carta) /
                                              al_get_bitmap_width(carta);
 
                         float carta_x = (LARGURA_TELA - largura_carta) / 2;
-                        float carta_y = 510 + sinf(tempo_carta * 2.0f) * 12.0f;
+                        float carta_y = 510 + sinf(tempo_carta * 2.0f) * 12.0f; // produz valores -1 e 1, criando movimento periodico
 
                         if (mx >= carta_x &&
                             mx <= carta_x + largura_carta &&
@@ -671,8 +697,8 @@ int main()
             }
         }
 
-        // Desenho das telas
-        if (redraw && al_is_event_queue_empty(event_queue))
+        // Desenho das telas redraw tem que ser verdadeiro indicando uma atualização pendente
+        if (redraw && al_is_event_queue_empty(event_queue)) // verifica se a fila de eventos ta vazia
         {
             redraw = false;
 
@@ -682,27 +708,29 @@ int main()
                 desenhar_templo();
             }
 
+            // Desenha o menu
             else if (estado_atual == ESTADO_MENU)
             {
                 // Tela inicial
                 if (fundo)
                 {
                     al_draw_scaled_bitmap(
-                        fundo,
-                        0, 0,
+                        fundo, // imagem que sera desenhada
+                        0, 0,  // posição inicial
                         al_get_bitmap_width(fundo),
-                        al_get_bitmap_height(fundo),
-                        0, 0,
+                        al_get_bitmap_height(fundo), // tamanho da area original utilizada
+                        0, 0,                        // posoção de destino na janela
                         LARGURA_TELA,
-                        ALTURA_TELA,
-                        0);
+                        ALTURA_TELA, // dimensões finais do desenho
+                        0);          // nenhuma opção especial de inversão
                 }
                 else
                 {
-                    al_clear_to_color(al_map_rgb(25, 45, 80));
+                    al_clear_to_color(al_map_rgb(25, 45, 80)); // desenha cor do fundo se a imagem nao estiver disponivel
                 }
             }
 
+            // Desenha abertura do jogo
             else if (estado_atual == ESTADO_JOGO)
             {
                 // Desenha o templo egipcio
@@ -746,10 +774,10 @@ int main()
                                          al_get_bitmap_width(carta);
 
                     // Faz a carta subir e descer
-                    float movimento = sinf(tempo_carta * 1.2f) * 8.0f;
+                    float movimento = sinf(tempo_carta * 1.2f) * 8.0f; // retorna -1 e 1, resultado é multiplicado por 8, produzindo 8,-8
 
                     float carta_x = (LARGURA_TELA - largura_carta) / 2;
-                    float carta_y = 510 + movimento;
+                    float carta_y = 510 + movimento; // posição vertical muda fazendo a imagem flutuar
 
                     al_draw_scaled_bitmap(
                         carta,
@@ -780,7 +808,7 @@ int main()
                         275, 80, 750, 640,
                         0);
 
-                    // texto da carta
+                    // desenhar texto da carta
                     if (fonte_carta)
                     {
                         ALLEGRO_COLOR cor_texto = al_map_rgb(75, 45, 25);
@@ -814,8 +842,8 @@ int main()
                     }
                 }
             }
-            // Desenha o mapa do Egito e personagem
 
+            // Desenha o mapa do Egito e das informações
             else if (estado_atual == ESTADO_MAPA)
             {
                 // Desenha o mapa
@@ -888,7 +916,7 @@ int main()
                 {
                     // Brilho dourado pulsante
                     float pulso =
-                        (sinf(tempoPulsoInteracao * 4.0f) + 1.0f) / 2.0f;
+                        (sinf(tempoPulsoInteracao * 4.0f) + 1.0f) / 2.0f; // Pulso ocila entre valores de 0 e 1
 
                     int brilhoBorda = 110 + (int)(145 * pulso);
                     int brilhoTexto = 190 + (int)(65 * pulso);
@@ -945,7 +973,7 @@ int main()
                 {
                     desenhar_contador_chaves(fonte_carta);
                 }
-                // NOVO: Descobertas ilustradas
+                // NOVO: Descobertas ilustradas, Desenhar curiosidade
                 {
                     float px = personagem_centro_x();
                     float py = personagem_centro_y();
@@ -961,7 +989,8 @@ int main()
                 }
             }
 
-            al_flip_display(); // esse comando atualiza a imagem
+            // atualiza a imagem
+            al_flip_display();
         }
     }
 
@@ -972,16 +1001,21 @@ int main()
     }
     // Libera as imagens da Esfinge e do museu
     fechar_templo();
+
+    // libera a fila de eventos e o temporizador
     al_destroy_event_queue(event_queue);
     al_destroy_timer(timer);
+
+    // libera os modulos
     liberar_mapa();
     liberar_personagem_mapa();
-    // Libera os recursos das mensagens
     liberar_interacao();
     liberar_mercado();
     liberar_casa();
     liberar_missao_ruinas();
     liberar_curiosidades();
+
+    // Distroe a janela
     al_destroy_display(display);
 
     // Libera a imagem do templo - Esse comando evita que a imagem ocupa a memória depos que o jogo fechar
@@ -1008,11 +1042,12 @@ int main()
         al_destroy_bitmap(carta_aberta);
     }
 
-    // musica
+    // liberar musica
     if (musica)
     {
         al_destroy_sample(musica);
     }
+    // Desinstala o sistema de audio do allegro
     al_uninstall_audio();
     return 0;
 }
