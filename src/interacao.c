@@ -39,7 +39,7 @@ bool iniciar_interacao(void)
     }
     return true;
 }
-
+// Processa as teclas de interacao com a casa, mercado, lago e templo
 void interacao_tecla(int tecla, float jogadorX, float jogadorY)
 {
     // Nao executa interacoes do mapa enquanto estiver na casa
@@ -161,7 +161,7 @@ void interacao_tecla(int tecla, float jogadorX, float jogadorY)
         }
     }
 }
-
+// Retorna true se alguma interacao estiver aberta, false caso contrario
 bool interacao_aberta(void)
 {
     return mostrarAvisoCasa || mostrarAvisoMercado || mostrarAvisoLago || mostrarAvisoTemplo || missao_ruinas_aberta();
@@ -207,6 +207,7 @@ bool jogador_perto_interacao(float jogadorX, float jogadorY)
     return false;
 }
 
+// Desenha a interface de interação, incluindo o aviso de interação e o painel de ilustração
 void desenhar_interacao(void)
 {
     // Guarda os textos que serao exibidos
@@ -241,7 +242,7 @@ void desenhar_interacao(void)
         titulo = "Oasis";
         if (chaveOasisEncontrada)
         {
-            mensagem1 = "O mapa revelou onde estar o tesouso.";
+            mensagem1 = "O mapa revelou onde esta o tesouso...";
             mensagem2 = "Encontrou a segunda chave do templo.";
         }
         else
@@ -325,6 +326,7 @@ void desenhar_interacao(void)
         ALLEGRO_ALIGN_CENTER,
         "Pressione E para fechar");
 }
+// Libera a memoria alocada para a fonte de aviso
 void liberar_interacao(void)
 {
     // Verifica se a fonte foi criada
@@ -337,11 +339,12 @@ void liberar_interacao(void)
         fonteAviso = NULL;
     }
 }
+// Retorna true se a segunda chave do templo foi encontrada
 bool encontrou_chave_oasis(void)
 {
     return chaveOasisEncontrada;
 }
-
+// Tenta entrar no templo se a tecla for ENTER e o templo estiver destrancado
 bool tentar_entrar_templo(int tecla)
 {
     if (tecla == ALLEGRO_KEY_ENTER &&
@@ -354,7 +357,7 @@ bool tentar_entrar_templo(int tecla)
 
     return false;
 }
-
+// Reinicia o estado das interações para uma nova partida
 void resetar_interacao(void)
 {
     mostrarAvisoCasa = false;

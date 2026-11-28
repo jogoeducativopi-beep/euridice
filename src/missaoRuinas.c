@@ -11,7 +11,7 @@
 #include "missaoCasa.h"
 #include "interacao.h"
 
-// Fonte utilizada na missao
+// Fonte utilizada na missão
 static ALLEGRO_FONT *fonteRuinas = NULL;
 
 // Estado da janela
@@ -23,7 +23,7 @@ static bool terceiraChaveEncontrada = false;
 // Controla mensagens de erro
 static bool respostaErrada = false;
 
-// INICIALIZACAO
+// Inicializa a fonte utilizada na interface das ruínas
 bool iniciar_missao_ruinas(void)
 {
     fonteRuinas = al_create_builtin_font();
@@ -37,20 +37,20 @@ bool iniciar_missao_ruinas(void)
     return true;
 }
 
-// PROXIMIDADE DAS RUINAS
+// Verifica se o jogador está próximo das ruínas
 bool missao_ruinas_perto(float jogadorX, float jogadorY)
 {
     return jogadorX >= 1600 && jogadorX <= 2050 &&
            jogadorY >= 1000 && jogadorY <= 1450;
 }
 
-// ESTADO DA MISSAO
+// Verifica se a janela do enigma está aberta
 bool missao_ruinas_aberta(void)
 {
     return ruinasAberta;
 }
 
-// VERIFICA SE O JOGADOR JA PODE ACESSAR AS RUINAS
+// Libera o enigma após a conclusão das missões anteriores
 static bool ruinas_liberadas(void)
 {
     return encontrou_chave_casa() &&
@@ -59,19 +59,20 @@ static bool ruinas_liberadas(void)
            encontrou_chave_oasis();
 }
 
-
+// Retorna true se a terceira chave já foi encontrada
 bool encontrou_terceira_chave(void)
 {
     return terceiraChaveEncontrada;
 }
 
+// Fecha a janela do enigma e reseta o estado
 void fechar_missao_ruinas(void)
 {
     ruinasAberta = false;
     respostaErrada = false;
 }
 
-// TECLAS E RESPOSTAS
+// Processa as teclas e as respostas do enigma.
 void missao_ruinas_tecla(
     int tecla, float jogadorX, float jogadorY)
 {
@@ -90,20 +91,20 @@ void missao_ruinas_tecla(
         return;
     }
 
-    // E fecha a janela
+    // 'E' fecha a janela
     if (tecla == ALLEGRO_KEY_E)
     {
         fechar_missao_ruinas();
         return;
     }
 
-    // Se ainda faltam missoes, nao permite responder
+    // Se ainda faltam missões, não permite responder
     if (!ruinas_liberadas())
     {
         return;
     }
 
-    // Missao ja concluida
+    // Missão já concluída
     if (terceiraChaveEncontrada)
     {
         if (tecla == ALLEGRO_KEY_ENTER)
@@ -130,14 +131,13 @@ void missao_ruinas_tecla(
     }
 }
 
-// DESENHAR A MISSAO
-
+// Desenha a interface do enigma conforme o progresso do jogador
 void desenhar_missao_ruinas(void)
 {
     if (!ruinasAberta || fonteRuinas == NULL)
         return;
 
-    // Fundo marrom, igual as outras interacoes
+    // Fundo marrom
     al_draw_filled_rectangle(
         200, 540, 1100, 750,
         al_map_rgb(60, 40, 25)
@@ -273,7 +273,7 @@ void desenhar_missao_ruinas(void)
         }
     }
 
-    // Instrucao para fechar
+    // Instrução para fechar
     al_draw_text(
         fonteRuinas,
         al_map_rgb(255, 255, 255),
@@ -283,7 +283,7 @@ void desenhar_missao_ruinas(void)
     );
 }
 
-// LIBERAR MEMORIA
+// Libera a fonte utilizada pela missão
 void liberar_missao_ruinas(void)
 {
     if (fonteRuinas != NULL)
@@ -293,6 +293,7 @@ void liberar_missao_ruinas(void)
     }
 }
 
+// Reinicia o progresso das ruínas para uma nova partida
 void resetar_missao_ruinas(void)
 {
     ruinasAberta = false;

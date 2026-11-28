@@ -8,9 +8,9 @@
 
 #include "curiosidades.h"
 
-// Pontos do mundo de 2304 x 1536 (NAO sao coordenadas de tela).
-// Para ajustar as descobertas, altere os quatro numeros de cada linha:
-// centro X, centro Y, alcance horizontal, alcance vertical.
+// Define os pontos de descoberta no mapa do Egito
+// As coordenadas correspondem ao mundo, não à tela
+// centro X, centro Y, alcance horizontal, alcance vertical
 typedef struct {
     float x, y, alcanceX, alcanceY;
     const char *caminho;
@@ -20,6 +20,8 @@ typedef struct {
     bool descoberta;
 } Descoberta;
 
+// Define onde ficam as curiosidades no mapa, qual imagem aparece e 
+//qual informação histórica será mostrada ao jogador
 static Descoberta descobertas[] = {
     {
         380.0f, 390.0f, 240.0f, 170.0f,
@@ -39,6 +41,7 @@ static Descoberta descobertas[] = {
     }
 };
 
+// Retorna o número total de descobertas definidas no mapa
 #define TOTAL_DESCOBERTAS ((int)(sizeof(descobertas) / sizeof(descobertas[0])))
 
 static ALLEGRO_FONT *fonteReserva = NULL;
@@ -48,6 +51,7 @@ static float opacidadePainel = 0.0f;
 static float opacidadeAviso = 0.0f;
 static float tempoPulso = 0.0f;
 
+// Controle de animações e opacidade do painel de curiosidades
 static float limitar(float valor, float minimo, float maximo)
 {
     if (valor < minimo) return minimo;
@@ -55,6 +59,7 @@ static float limitar(float valor, float minimo, float maximo)
     return valor;
 }
 
+// Retorna o índice da descoberta próxima do jogador, ou -1 se não houver
 static int descoberta_perto(float jogadorX, float jogadorY)
 {
     for (int i = 0; i < TOTAL_DESCOBERTAS; i++) {
@@ -68,6 +73,7 @@ static int descoberta_perto(float jogadorX, float jogadorY)
     return -1;
 }
 
+// Inicia o sistema de curiosidades, carregando imagens e fontes
 bool iniciar_curiosidades(void)
 {
     bool carregouTudo = true;
@@ -94,11 +100,13 @@ bool iniciar_curiosidades(void)
     return carregouTudo;
 }
 
+// Retorna true se alguma curiosidade estiver aberta, false caso contrário
 bool curiosidades_aberta(void)
 {
     return indiceAberto >= 0;
 }
 
+// Atualiza as animações de abertura, fechamento e exibição do aviso de interação.
 void atualizar_curiosidades(float jogadorX, float jogadorY, bool mapaLivre)
 {
     tempoPulso += 1.0f / 60.0f;
@@ -125,6 +133,7 @@ void atualizar_curiosidades(float jogadorX, float jogadorY, bool mapaLivre)
     }
 }
 
+// Processa as teclas de interação com as curiosidades.
 bool curiosidades_tecla(int tecla, float jogadorX, float jogadorY, bool mapaLivre)
 {
     // Enquanto a ilustraçao estiver aberta, nao repasse teclas ao resto do jogo.
@@ -150,6 +159,7 @@ bool curiosidades_tecla(int tecla, float jogadorX, float jogadorY, bool mapaLivr
     return true;
 }
 
+// Desenha a interface de curiosidades, incluindo o aviso de interação e o painel de ilustração
 void desenhar_curiosidades(ALLEGRO_FONT *fonte, bool mapaLivre)
 {
     ALLEGRO_FONT *f = fonte ? fonte : fonteReserva;
@@ -163,7 +173,7 @@ void desenhar_curiosidades(ALLEGRO_FONT *fonte, bool mapaLivre)
         al_draw_filled_rectangle(0, 0, 1300, 800,
             al_map_rgba(0, 0, 0, (int)(220.0f * opacidadePainel)));
 
-        // Ilustraçao horizontal, sem distorcer a proporçao 16:9.
+        // Ilustraçao horizontal, sem distorcer a proporçao 16:9
         if (d->imagem != NULL) {
             al_draw_tinted_scaled_bitmap(d->imagem,
                 al_map_rgba(255, 255, 255, a),
@@ -173,11 +183,11 @@ void desenhar_curiosidades(ALLEGRO_FONT *fonte, bool mapaLivre)
                 110, 53, 1080, 608, 0);
         }
 
-        // Moldura fina da ilustraçao.
+        // Moldura fina da ilustraçao
         al_draw_rectangle(109, 52, 1191, 662,
             al_map_rgba(233, 187, 107, a), 3.0f);
 
-        // Legenda marrom sobreposta ao rodape da arte.
+        // Legenda marrom sobreposta ao rodape da arte
         al_draw_filled_rounded_rectangle(
             110, 606, 1190, 750, 9, 9,
             al_map_rgba(45, 29, 20, (int)(240.0f * opacidadePainel)));
@@ -194,7 +204,7 @@ void desenhar_curiosidades(ALLEGRO_FONT *fonte, bool mapaLivre)
         return;
     }
 
-    // Aviso do ponto de descoberta no mesmo estilo dourado do E atual.
+    // Aviso do ponto de descoberta no mesmo estilo dourado do E atual
     if (!mapaLivre || opacidadeAviso <= 0.0f) return;
     float pulso = (sinf(tempoPulso * 4.0f) + 1.0f) / 2.0f;
     int alphaFundo = (int)(210 * opacidadeAviso);
@@ -209,6 +219,7 @@ void desenhar_curiosidades(ALLEGRO_FONT *fonte, bool mapaLivre)
         650, 38, ALLEGRO_ALIGN_CENTER, "[E] Investigar");
 }
 
+// Libera a memória alocada para imagens e fontes das curiosidades
 void liberar_curiosidades(void)
 {
     for (int i = 0; i < TOTAL_DESCOBERTAS; i++) {
@@ -223,6 +234,7 @@ void liberar_curiosidades(void)
     }
 }
 
+// Reinicia o estado das descobertas para uma nova partida.
 void resetar_curiosidades(void)
 {
     indiceAberto = -1;
