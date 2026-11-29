@@ -39,7 +39,19 @@ Confira um pouco da jornada pelo Egito.
 https://github.com/user-attachments/assets/664133e5-2a07-455d-b22b-d8c68bf36335
 
 
+---
 
+## Download do projeto
+
+Baixe o código-fonte do Eurídice para explorar
+e executar o jogo.
+
+[![Download ZIP](https://img.shields.io/badge/Download-Eur%C3%ADdice-2C3E50?style=for-the-badge&logo=github)](https://github.com/jogoeducativopi-beep/euridice/archive/refs/heads/main.zip)
+
+Após o download, extraia os arquivos e siga
+as instruções de instalação e compilação abaixo.
+
+---
 
 ---
 
